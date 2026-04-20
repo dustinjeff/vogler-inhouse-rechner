@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inhouse-Marketing-Kostenrechner | Vogler Marketing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Didact+Gothic&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg-card: #141414;
+      --bg-input: #1a1a1a;
+      --border: #2a2a2a;
+      --border-focus: #4a4a4a;
+      --page-bg: #f5f5f0;
+      --text: #e8e8e8;
+      --text-muted: #888;
+      --text-dim: #666;
+      --accent: #f4e75a;
+      --accent-hover: #f7ed7a;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.1);
+      --yellow: #eab308;
+      --yellow-bg: rgba(234, 179, 8, 0.1);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.1);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.08);
+      --font: 'Didact Gothic', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--font); background: var(--page-bg); color: #333; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 24px 24px 16px; }
+    .tool-box { background: var(--bg); border-radius: 16px; padding: 48px 56px; color: var(--text); box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+    .page-footer { text-align: center; padding: 20px 0 12px; font-size: 12px; color: #999; }
+    .page-footer a { color: #999; text-decoration: none; margin: 0 8px; }
+    .page-footer a:hover { color: #666; }
+    @media (max-width: 600px) { .container { padding: 16px 12px 12px; } .tool-box { padding: 24px 18px; border-radius: 12px; } }
+    header { padding: 48px 0 32px; text-align: center; border-bottom: 1px solid var(--border); }
+    header h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.5px; margin-bottom: 12px; }
+    header p { color: var(--text-muted); font-size: 16px; max-width: 560px; margin: 0 auto; }
+
+    /* Steps */
+    .steps-nav { display: flex; gap: 0; margin: 32px 0 24px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .step-tab { flex: 1; padding: 14px 16px; text-align: center; font-size: 13px; font-weight: 500; color: var(--text-dim); background: var(--bg); cursor: pointer; transition: all 0.2s; border-right: 1px solid var(--border); user-select: none; }
+    .step-tab:last-child { border-right: none; }
+    .step-tab.active { background: var(--bg-card); color: var(--text); }
+    .step-tab.completed { color: var(--green); }
+    .step-tab .step-num { display: inline-block; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; background: var(--border); color: var(--text-muted); font-size: 11px; margin-right: 8px; transition: all 0.2s; }
+    .step-tab.active .step-num { background: var(--accent); color: var(--bg); }
+    .step-tab.completed .step-num { background: var(--green); color: var(--bg); }
+
+    /* Sections */
+    .section { display: none; animation: fadeIn 0.3s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Form */
+    .field-group { margin-bottom: 28px; }
+    .field-group label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+    .field-group .hint { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 10px; }
+    .slider-row { display: flex; align-items: center; gap: 16px; }
+    .slider-row input[type="range"] { flex: 1; }
+    .slider-value { min-width: 90px; text-align: right; font-family: var(--mono); font-size: 16px; font-weight: 600; color: var(--accent); }
+    input[type="range"] { -webkit-appearance: none; appearance: none; height: 4px; background: var(--border); border-radius: 2px; outline: none; cursor: pointer; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--bg); border: 3px solid var(--accent); cursor: pointer; transition: transform 0.15s; }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+    input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--bg); border: 3px solid var(--accent); cursor: pointer; }
+    .input-field { width: 100%; padding: 12px 16px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: var(--mono); font-size: 16px; outline: none; transition: border-color 0.2s; }
+    .input-field:focus { border-color: var(--border-focus); }
+    .input-field::placeholder { color: var(--text-dim); }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .input-row { grid-template-columns: 1fr; } }
+    select.input-field { cursor: pointer; -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23888' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 14px 32px; font-size: 15px; font-weight: 500; border: none; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-family: var(--font); text-decoration: none; }
+    .btn-primary { background: var(--accent); color: var(--bg); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--border-focus); color: var(--text); }
+    .btn-disabled { background: var(--border); color: var(--text-dim); cursor: not-allowed; }
+    .btn-row { display: flex; gap: 12px; margin-top: 32px; justify-content: flex-end; }
+
+    .divider { height: 1px; background: var(--border); margin: 32px 0; }
+    .section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim); margin-bottom: 20px; }
+
+    /* Channel Cards */
+    .channel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+    @media (max-width: 600px) { .channel-grid { grid-template-columns: 1fr; } }
+    .channel-card { background: var(--bg-input); border: 2px solid var(--border); border-radius: 8px; padding: 16px 18px; cursor: pointer; transition: all 0.2s; user-select: none; }
+    .channel-card:hover { border-color: var(--border-focus); }
+    .channel-card.selected { border-color: var(--accent); background: rgba(244, 231, 90, 0.05); }
+    .channel-card .ch-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .channel-card .ch-check { width: 20px; height: 20px; border: 2px solid var(--border); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all 0.2s; flex-shrink: 0; }
+    .channel-card.selected .ch-check { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+    .channel-card .ch-name { font-size: 14px; font-weight: 600; }
+    .channel-card .ch-desc { font-size: 12px; color: var(--text-dim); margin-left: 30px; line-height: 1.5; margin-bottom: 8px; }
+    .channel-card .ch-level { margin-left: 30px; display: none; }
+    .channel-card.selected .ch-level { display: flex; gap: 6px; flex-wrap: wrap; }
+    .level-btn { padding: 4px 10px; font-size: 11px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg); color: var(--text-dim); cursor: pointer; transition: all 0.15s; font-family: var(--font); }
+    .level-btn:hover { border-color: var(--border-focus); color: var(--text); }
+    .level-btn.active { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+
+    /* Summary Box */
+    .summary-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin: 24px 0; }
+    .summary-box .summary-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; }
+    .summary-box .summary-label { font-size: 13px; color: var(--text-muted); }
+    .summary-box .summary-val { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--accent); }
+    .summary-box .summary-warning { color: var(--red); }
+    .info-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 16px 20px; margin-bottom: 28px; font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+    .info-box strong { color: var(--text); }
+
+    /* Tool Checkboxes */
+    .tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    @media (max-width: 600px) { .tool-grid { grid-template-columns: 1fr; } }
+    .tool-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; transition: all 0.15s; user-select: none; }
+    .tool-item:hover { border-color: var(--border-focus); }
+    .tool-item.selected { border-color: var(--accent); background: rgba(244,231,90,0.05); }
+    .tool-item .tool-check { width: 16px; height: 16px; border: 2px solid var(--border); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; transition: all 0.15s; }
+    .tool-item.selected .tool-check { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+    .tool-item .tool-name { font-size: 13px; flex: 1; }
+    .tool-item .tool-price { font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
+
+    /* Hardware Items */
+    .hw-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    @media (max-width: 600px) { .hw-grid { grid-template-columns: 1fr; } }
+
+    /* Results */
+    .results-hero { text-align: center; padding: 40px 0; }
+    .results-hero h2 { font-size: 22px; font-weight: 500; margin-bottom: 8px; }
+    .results-hero p { color: var(--text-muted); font-size: 14px; max-width: 520px; margin: 0 auto; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 32px; }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 20px; text-align: center; }
+    .kpi-card .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); margin-bottom: 8px; }
+    .kpi-card .kpi-value { font-family: var(--mono); font-size: 28px; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .kpi-card .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .hero-number { text-align: center; padding: 48px 24px; margin: 32px 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; }
+    .hero-number .hero-pre { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; }
+    .hero-number .hero-value { font-family: var(--mono); font-size: 48px; font-weight: 700; color: var(--accent); line-height: 1.1; margin-bottom: 12px; }
+    @media (max-width: 600px) { .hero-number .hero-value { font-size: 32px; } }
+    .hero-number .hero-post { font-size: 15px; color: var(--text-muted); max-width: 520px; margin: 0 auto; line-height: 1.6; }
+
+    /* Breakdown Table */
+    .breakdown-section { margin-bottom: 40px; }
+    .breakdown-section h3 { font-size: 18px; font-weight: 500; margin-bottom: 16px; }
+    .breakdown-table { width: 100%; border-collapse: collapse; }
+    .breakdown-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); padding: 10px 14px; border-bottom: 1px solid var(--border); font-weight: 500; }
+    .breakdown-table td { padding: 14px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .breakdown-table tr:last-child td { border-bottom: none; }
+    .breakdown-table .val { font-family: var(--mono); font-weight: 600; }
+    .breakdown-table .total-row td { border-top: 2px solid var(--border); font-weight: 600; font-size: 15px; }
+    .breakdown-table .sub td { color: var(--text-muted); font-style: italic; }
+
+    /* Job Ad */
+    .job-ad { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 32px; margin: 32px 0; }
+    .job-ad h3 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+    .job-ad .job-sub { font-size: 13px; color: var(--text-dim); margin-bottom: 20px; }
+    .job-ad .job-section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim); margin: 20px 0 10px; }
+    .job-ad .job-req { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; }
+    .job-ad .job-level { font-size: 11px; padding: 2px 8px; border-radius: 3px; font-weight: 500; }
+    .job-level.l-beginner { background: var(--green-bg); color: var(--green); }
+    .job-level.l-intermediate { background: var(--yellow-bg); color: var(--yellow); }
+    .job-level.l-experienced { background: var(--blue-bg); color: var(--blue); }
+    .job-level.l-expert { background: var(--red-bg); color: var(--red); }
+    .job-ad .job-salary { font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--accent); margin: 12px 0; }
+    .job-ad .job-reality { margin-top: 20px; padding: 16px; background: var(--bg); border-radius: 8px; border-left: 3px solid var(--red); }
+    .job-ad .job-reality p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+    .job-ad .job-reality strong { color: var(--red); }
+
+    /* Timeline */
+    .timeline { margin: 32px 0; }
+    .timeline h3 { font-size: 18px; font-weight: 500; margin-bottom: 20px; }
+    .tl-row { display: flex; gap: 16px; margin-bottom: 2px; }
+    .tl-bar-wrap { flex: 1; }
+    .tl-label { width: 160px; flex-shrink: 0; font-size: 13px; color: var(--text-muted); padding: 8px 0; text-align: right; }
+    @media (max-width: 600px) { .tl-label { width: 100px; font-size: 11px; } }
+    .tl-bar { height: 36px; border-radius: 4px; display: flex; align-items: center; padding: 0 12px; font-size: 12px; font-weight: 500; color: var(--bg); transition: width 0.6s ease; }
+    .tl-bar.recruiting { background: var(--red); }
+    .tl-bar.rampup { background: var(--yellow); }
+    .tl-bar.productive { background: var(--green); }
+    .tl-bar.churn { background: var(--red); opacity: 0.7; }
+    .tl-summary { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 600px) { .tl-summary { grid-template-columns: 1fr; } }
+    .tl-stat { text-align: center; padding: 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; }
+    .tl-stat .tl-stat-val { font-family: var(--mono); font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    .tl-stat .tl-stat-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* Insight Cards */
+    .insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 32px 0; }
+    @media (max-width: 600px) { .insight-grid { grid-template-columns: 1fr; } }
+    .insight-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+    .insight-card .insight-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .insight-card .insight-text { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+    .insight-card.positive { border-color: var(--green); background: rgba(34,197,94,0.04); }
+    .insight-card.positive .insight-title { color: var(--green); }
+
+    /* Salary Warning */
+    .salary-warning { background: var(--red-bg); border: 1px solid rgba(239,68,68,0.2); border-radius: 6px; padding: 10px 14px; margin-top: 8px; font-size: 13px; color: var(--red); display: none; }
+
+    /* Step 2 Profile Summary */
+    .profile-summary { background: var(--bg-card); border: 1px solid var(--accent); border-radius: 10px; padding: 20px 24px; margin-bottom: 28px; }
+    .profile-summary .ps-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 12px; }
+    .profile-summary .ps-channels { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .profile-summary .ps-chip { font-size: 12px; padding: 4px 10px; border-radius: 4px; background: var(--bg-input); border: 1px solid var(--border); color: var(--text-muted); }
+    .profile-summary .ps-meta { font-size: 13px; color: var(--text-muted); }
+    .profile-summary .ps-meta strong { color: var(--text); }
+
+    /* Tax */
+    .tax-section { background: var(--blue-bg); border: 1px solid rgba(59,130,246,0.2); border-radius: 12px; padding: 28px 24px; margin: 32px 0; }
+    .tax-section h3 { font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--blue); }
+    .tax-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .tax-grid { grid-template-columns: 1fr; } }
+    .tax-item { padding: 14px 16px; background: rgba(0,0,0,0.2); border-radius: 8px; }
+    .tax-item .tax-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); margin-bottom: 6px; }
+    .tax-item .tax-value { font-family: var(--mono); font-size: 18px; font-weight: 600; }
+    .tax-item .tax-note { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .tax-explanation { margin-top: 16px; font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+
+    /* CTA */
+    .cta-section { text-align: center; padding: 40px 24px; margin: 32px 0; border: 1px solid var(--border); border-radius: 12px; }
+    .cta-section p { font-size: 16px; color: var(--text-muted); margin-bottom: 24px; max-width: 480px; margin-left: auto; margin-right: auto; }
+    .cta-section .btn { font-size: 16px; padding: 16px 40px; }
+    footer { text-align: center; padding: 40px 0; border-top: 1px solid var(--border); margin-top: 48px; }
+    footer p { font-size: 12px; color: var(--text-dim); }
+    .hidden { display: none !important; }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-yellow { color: var(--yellow); }
+    .text-accent { color: var(--accent); }
+    .text-blue { color: var(--blue); }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div style="text-align:center;margin-bottom:1.5rem;">
+    <a href="https://vogler-marketing-26-04.webflow.io/" style="display:inline-block;">
+      <img src="https://s3.amazonaws.com/webflow-prod-assets/69de227433c0933c1c992ef8/69df70be48745487529a2c40_vm%20rebranding.png" alt="Vogler Marketing" style="height:36px;width:auto;">
+    </a>
+  </div>
+  <div class="tool-box">
+
+  <header>
+    <h1>Was kostet dein Marketing-Team wirklich?</h1>
+    <p>Die meisten Unternehmer rechnen mit dem Bruttogehalt. Die Realit&auml;t ist 40 &ndash; 90 % teurer. Finde heraus, was deine Marketing-Abteilung dich tats&auml;chlich kostet.</p>
+  </header>
+
+  <div class="steps-nav">
+    <div class="step-tab active" data-step="1"><span class="step-num">1</span>Anforderungen</div>
+    <div class="step-tab" data-step="2"><span class="step-num">2</span>Kosten</div>
+    <div class="step-tab" data-step="3"><span class="step-num">3</span>Realit&auml;t</div>
+  </div>
+
+  <!-- ===== STEP 1: Anforderungsprofil ===== -->
+  <div class="section active" id="step1">
+    <p class="section-label">Dein Unternehmen</p>
+    <div class="field-group">
+      <label>Marktreichweite deines Unternehmens</label>
+      <span class="hint">Bestimmt die Komplexit&auml;t der Aufgabe deines Mitarbeiters je Kanal &mdash; lokales Marketing ist einfacher als internationale M&auml;rkte.</span>
+      <select class="input-field" id="reach">
+        <option value="" selected disabled>-- Bitte w&auml;hlen --</option>
+        <option value="local">Lokal (1 Stadt / Region)</option>
+        <option value="regional">Regional (Bundesland / mehrere St&auml;dte)</option>
+        <option value="national">National (DACH)</option>
+        <option value="international">International (mehrsprachig)</option>
+      </select>
+    </div>
+
+    <div class="divider"></div>
+    <p class="section-label">Was soll abgedeckt werden?</p>
+    <div class="field-group">
+      <label>Welche Kan&auml;le soll dein Mitarbeiter abdecken &mdash; und auf welchem Niveau?</label>
+      <span class="hint">Anf&auml;nger = braucht Anleitung, Kanal wird eher reaktiv betreut. Fortgeschritten = arbeitet selbstst&auml;ndig. Erfahren = trifft eigene Entscheidungen, proaktiv. Profi = Top 10 %, strategisch, bildet andere aus.</span>
+    </div>
+
+    <div class="channel-grid" id="channelGrid">
+      <!-- filled by JS -->
+    </div>
+
+    <div class="summary-box" id="summaryBox">
+      <div class="summary-row">
+        <span class="summary-label">Kan&auml;le ausgew&auml;hlt</span>
+        <span class="summary-val" id="sumChannels">0</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Ben&ouml;tigte Personen (realistisch)</span>
+        <span class="summary-val" id="sumPersons">0</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Gehaltsrahmen (gesch&auml;tzt)</span>
+        <span class="summary-val" id="sumSalary">&mdash;</span>
+      </div>
+      <div class="summary-row hidden" id="sumWarningRow">
+        <span class="summary-label">&nbsp;</span>
+        <span class="summary-val summary-warning" id="sumWarning"></span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-disabled" id="step1Btn" type="button">Mindestens 1 Kanal w&auml;hlen</button>
+    </div>
+  </div>
+
+  <!-- ===== STEP 2: Kosten konfigurieren ===== -->
+  <div class="section" id="step2">
+
+    <!-- Profile Summary from Step 1 -->
+    <div class="profile-summary" id="profileSummary">
+      <div class="ps-title">Dein Anforderungsprofil aus Schritt 1</div>
+      <div class="ps-channels" id="psChannels"></div>
+      <div class="ps-meta" id="psMeta">&mdash;</div>
+    </div>
+
+    <p class="section-label">Personalkosten</p>
+    <div class="field-group">
+      <label>Brutto-Jahresgehalt (pro Person)</label>
+      <span class="hint">Vorausgef&uuml;llt basierend auf deinem Anforderungsprofil, aber anpassbar.</span>
+      <div class="salary-reminder" id="salaryReminder" style="background:rgba(244,231,90,0.08);border:1px solid rgba(244,231,90,0.2);border-radius:6px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:var(--accent);">
+        Markt&uuml;bliches Gehalt f&uuml;r dieses Profil: <strong id="salaryReminderRange">&mdash;</strong>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="salary" min="28000" max="120000" step="1000" value="45000">
+        <span class="slider-value" id="salary_val">45.000 &euro;</span>
+      </div>
+      <div class="salary-warning" id="salaryWarning">Dieses Gehalt liegt deutlich unter dem Marktniveau f&uuml;r dein Anforderungsprofil. Du wirst entweder Kompromisse beim Erfahrungslevel machen oder die Stelle lange unbesetzt lassen.</div>
+    </div>
+    <div class="info-box">
+      <strong>Arbeitgeber-Nebenkosten (23 %):</strong> Kranken-, Renten-, Arbeitslosen-, Pflegeversicherung + Umlagen. Werden automatisch auf das Bruttogehalt aufgeschlagen.
+    </div>
+
+    <div class="divider"></div>
+    <p class="section-label">Recruiting</p>
+    <div class="field-group">
+      <label>Wie willst du die Stelle besetzen?</label>
+      <select class="input-field" id="recruitMethod">
+        <option value="own">Eigene Suche (Stellenanzeigen)</option>
+        <option value="agency" selected>Personalvermittler (Provision)</option>
+        <option value="headhunter">Headhunter (Pauschal)</option>
+      </select>
+    </div>
+    <div class="info-box" id="recruitInfo">&mdash;</div>
+
+    <div class="divider"></div>
+    <p class="section-label">Tools &amp; Software</p>
+    <div class="field-group">
+      <label>Welche Tools braucht der Mitarbeiter?</label>
+      <span class="hint">Markt&uuml;bliche Preise vorausgef&uuml;llt. Relevante Tools basierend auf deinen Kan&auml;len vorausgew&auml;hlt.</span>
+    </div>
+    <div class="tool-grid" id="toolGrid">
+      <!-- filled by JS -->
+    </div>
+    <div class="summary-box">
+      <div class="summary-row">
+        <span class="summary-label">Tool-Kosten / Monat</span>
+        <span class="summary-val" id="sumToolCost">&mdash;</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <p class="section-label">Hardware-Setup (einmalig)</p>
+    <div class="tool-grid" id="hwGrid">
+      <!-- filled by JS -->
+    </div>
+    <div class="summary-box">
+      <div class="summary-row">
+        <span class="summary-label">Hardware-Setup (einmalig)</span>
+        <span class="summary-val" id="sumHwCost">&mdash;</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <p class="section-label">Abwesenheit &amp; Einarbeitung</p>
+    <div class="info-box">
+      <strong>Krankheitstage:</strong> Der Durchschnitt in Deutschland liegt bei <strong>15,1 Tagen pro Jahr</strong> (Destatis 2024). Dieser Wert wird automatisch in die Berechnung einbezogen und beeinflusst die verf&uuml;gbaren produktiven Arbeitstage.
+    </div>
+    <div class="input-row">
+      <div class="field-group">
+        <label>Urlaubstage / Jahr</label>
+        <span class="hint">Gesetzlich mind. 20, &uuml;blich 28 &ndash; 30.</span>
+        <div class="slider-row">
+          <input type="range" id="vacation" min="20" max="35" step="1" value="28">
+          <span class="slider-value" id="vacation_val">28 Tage</span>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Einarbeitungszeit</label>
+        <span class="hint">Monate bis zur vollen Produktivit&auml;t (ca. 50 % Output).</span>
+        <div class="slider-row">
+          <input type="range" id="rampUp" min="1" max="9" step="1" value="3">
+          <span class="slider-value" id="rampUp_val">3 Mon.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <p class="section-label">Zeitaufwand der F&uuml;hrungskraft</p>
+    <div class="input-row">
+      <div class="field-group">
+        <label>Management-Aufwand / Woche (Vorgesetzte Person)</label>
+        <span class="hint">Wie viele Stunden investiert die F&uuml;hrungskraft pro Woche in Anleitung, Abstimmung, Review und Feedback?</span>
+        <div class="slider-row">
+          <input type="range" id="mgmtHours" min="0" max="15" step="1" value="4">
+          <span class="slider-value" id="mgmtHours_val">4 Std.</span>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Interner Stundensatz der F&uuml;hrungskraft</label>
+        <span class="hint">Was eine Stunde der F&uuml;hrungskraft das Unternehmen kostet (Vollkosten).</span>
+        <div class="slider-row">
+          <input type="range" id="mgmtRate" min="30" max="250" step="5" value="80">
+          <span class="slider-value" id="mgmtRate_val">80 &euro;</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goToStep(1)">Zur&uuml;ck</button>
+      <button class="btn btn-primary" onclick="calculateAndShow()">Wahre Kosten berechnen</button>
+    </div>
+  </div>
+
+  <!-- ===== STEP 3: Ergebnis ===== -->
+  <div class="section" id="step3">
+    <div class="results-hero">
+      <h2 id="r_heroTitle">Deine Inhouse-Marketing-Realit&auml;t</h2>
+      <p>Alle Kosten eingerechnet &mdash; vom Bruttogehalt bis zur letzten Lizenz.</p>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Bruttogehalt</div>
+        <div class="kpi-value" id="r_salaryOnly">&mdash;</div>
+        <div class="kpi-sub">was man denkt</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Wahre Vollkosten / Jahr</div>
+        <div class="kpi-value text-red" id="r_totalYear">&mdash;</div>
+        <div class="kpi-sub" id="r_personNote">pro Person</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Aufschlag auf Gehalt</div>
+        <div class="kpi-value text-accent" id="r_markup">&mdash;</div>
+        <div class="kpi-sub">versteckte Kosten</div>
+      </div>
+    </div>
+
+    <!-- Multi-person callout -->
+    <div class="hero-number hidden" id="multiPersonHero">
+      <div class="hero-pre" id="r_multiPre">F&uuml;r dein Anforderungsprofil brauchst du realistisch 2 Personen</div>
+      <div class="hero-value text-red" id="r_multiTotal">&mdash;</div>
+      <div class="hero-post" id="r_multiPost">Gesamtkosten pro Jahr f&uuml;r dein Marketing-Team</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Breakdown -->
+    <div class="breakdown-section">
+      <h3>Kostenaufschl&uuml;sselung (pro Person / Jahr)</h3>
+      <table class="breakdown-table">
+        <thead><tr><th>Position</th><th>/ Monat</th><th>/ Jahr</th></tr></thead>
+        <tbody id="breakdownBody"></tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Job Ad -->
+    <div class="job-ad" id="jobAdSection">
+      <h3 id="r_jobTitle">Marketing-Manager (m/w/d)</h3>
+      <div class="job-sub">So m&uuml;sste deine Stellenanzeige aussehen:</div>
+      <div class="job-section-title">Anforderungen</div>
+      <div id="jobReqs"></div>
+      <div class="job-section-title">Gehalt</div>
+      <div class="job-salary" id="r_jobSalary">&mdash;</div>
+      <div class="job-section-title">Erfahrung</div>
+      <div id="r_jobExperience" style="font-size:14px;color:var(--text-muted);"></div>
+
+      <div class="job-reality">
+        <p id="r_jobReality">&mdash;</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 3-Year Timeline -->
+    <div class="timeline" id="timelineSection">
+      <h3>3-Jahres-Realit&auml;t</h3>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;" id="tlDescription">Du zahlst 36 Monate Gehalt. Aber wie viele davon bekommst du vollen Output? Basierend auf: 212 Tage durchschnittliche Suchdauer (DIHK 2025) und 2,5 Jahre durchschnittliche Verweildauer im Marketing.</p>
+
+      <!-- Toggle -->
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;color:var(--text-muted);user-select:none;">
+          <span style="position:relative;display:inline-block;width:44px;height:24px;">
+            <input type="checkbox" id="bestCaseToggle" onchange="toggleBestCase()" style="opacity:0;width:0;height:0;">
+            <span id="toggleTrack" style="position:absolute;top:0;left:0;right:0;bottom:0;background:var(--border);border-radius:12px;transition:0.3s;cursor:pointer;"></span>
+            <span id="toggleKnob" style="position:absolute;top:2px;left:2px;width:20px;height:20px;background:var(--text-muted);border-radius:50%;transition:0.3s;cursor:pointer;"></span>
+          </span>
+          Best Case: Mitarbeiter bleibt und ist dauerhaft produktiv
+        </label>
+      </div>
+
+      <div id="timelineBars"></div>
+      <div class="tl-summary" id="timelineSummary"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Insights -->
+    <div class="insight-grid" id="insightGrid"></div>
+
+    <div class="divider"></div>
+
+    <!-- Tax -->
+    <div class="tax-section">
+      <h3>Steuerliche Einordnung</h3>
+      <div class="tax-grid">
+        <div class="tax-item">
+          <div class="tax-label">Inhouse-Vollkosten / Jahr</div>
+          <div class="tax-value" id="r_taxInhouse">&mdash;</div>
+          <div class="tax-note">Betriebsausgabe &mdash; aber kein Vorsteuerabzug auf Gehalt</div>
+        </div>
+        <div class="tax-item">
+          <div class="tax-label">Davon nicht vorsteuerf&auml;hig</div>
+          <div class="tax-value text-red" id="r_taxNoVat">&mdash;</div>
+          <div class="tax-note">Gehaltskosten inkl. AG-Anteil enthalten keine Umsatzsteuer</div>
+        </div>
+      </div>
+      <div class="tax-explanation">
+        <strong>Gut zu wissen:</strong> Personalkosten sind zwar Betriebsausgaben, aber enthalten keine Umsatzsteuer &mdash; es gibt also keinen Vorsteuerabzug. Bei externen Dienstleistern (Agenturen, Freelancer) enth&auml;lt die Rechnung 19 % Umsatzsteuer, die als Vorsteuer abzugsf&auml;hig ist. Die tats&auml;chliche Nettoinvestition in externe Unterst&uuml;tzung ist damit geringer als der Bruttobetrag auf der Rechnung &mdash; ein Effekt, den viele bei der Vergleichskalkulation &uuml;bersehen.
+      </div>
+      <div style="margin-top:12px;font-size:11px;color:var(--text-dim);line-height:1.6;">
+        <strong>Hinweis:</strong> Diese steuerlichen Informationen dienen der allgemeinen Orientierung und ersetzen keine individuelle Steuerberatung. Die tats&auml;chliche steuerliche Behandlung h&auml;ngt von deiner spezifischen Situation ab. Bitte konsultiere deinen Steuerberater f&uuml;r eine verbindliche Einsch&auml;tzung.
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- PDF Export -->
+    <div style="text-align:center;margin:32px 0;">
+      <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;">Ergebnis als PDF speichern und intern weiterleiten?</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center;">
+        <input type="text" id="pdfCompany" class="input-field" placeholder="Firmenname (optional)" style="width:240px;text-align:center;">
+        <button class="btn btn-secondary" onclick="generatePDF()">PDF herunterladen</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- CTA -->
+    <div class="cta-section">
+      <p id="r_ctaText">&mdash;</p>
+      <a class="btn btn-primary" href="https://vogler-marketing-26-04.webflow.io/erstgespraech" target="_blank" rel="noopener" style="margin-bottom:12px;">Erstgespr&auml;ch buchen</a>
+      <div>
+        <a class="btn" href="https://vogler-marketing-26-04.webflow.io/" target="_blank" rel="noopener" style="background:transparent;border:2px solid var(--accent);color:var(--accent);margin-top:8px;">Mehr &uuml;ber Vogler Marketing erfahren</a>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin:32px 0;">
+      <button class="btn btn-secondary" onclick="goToStep(1)">Mit anderen Zahlen nochmal rechnen</button>
+    </div>
+
+    <div style="margin:40px 0 0;padding:20px;border-top:1px solid var(--border);">
+      <p style="font-size:11px;color:var(--text-dim);line-height:1.7;">
+        <strong>Hinweis:</strong> Alle Berechnungen basieren auf deinen Eingaben und Durchschnittswerten f&uuml;r Deutschland (2024 &ndash; 2026). AG-Nebenkosten: ca. 23 % (Sozialversicherung + Umlagen). Recruiting-Daten: DIHK, TalentBait, Candidate-Flow (2025/2026). Krankheitstage: 15,1 Tage Durchschnitt (Destatis 2024). Time-to-Hire: 212 Tage Durchschnitt (DIHK 2025). Dieser Rechner ersetzt keine individuelle Steuer- oder Rechtsberatung.
+      </p>
+    </div>
+  </div>
+
+  <footer><p>Inhouse-Marketing-Kostenrechner von Vogler Marketing</p></footer>
+  </div>
+  <div class="page-footer">
+    <a href="https://vogler-marketing-26-04.webflow.io/impressum">Impressum</a> &middot;
+    <a href="https://vogler-marketing-26-04.webflow.io/impressum">Datenschutz</a> &middot;
+    <a href="https://vogler-marketing-26-04.webflow.io/impressum">AGB</a>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+var CHANNELS = [
+  { id: 'google_ads', name: 'Google Ads', desc: 'Suchanzeigen, Display, YouTube, Shopping \u2014 Setup, Optimierung, Reporting.', tools: ['ads_manager','analytics'] },
+  { id: 'meta_ads', name: 'Meta Ads', desc: 'Facebook & Instagram Werbekampagnen \u2014 Zielgruppen, Creatives, Tracking.', tools: ['ads_manager','analytics','design'] },
+  { id: 'social_content', name: 'Social Media Content', desc: 'Organische Posts, Reels, Redaktionsplan, Grafiken, Community.', tools: ['social','design'] },
+  { id: 'seo', name: 'SEO', desc: 'Technisches SEO, Keywords, OnPage, Linkbuilding, Monitoring.', tools: ['seo','analytics'] },
+  { id: 'blog', name: 'Blogartikel', desc: 'Fachbeitr\u00E4ge, SEO-Content, Recherche, Texterstellung.', tools: ['seo','pm'] },
+  { id: 'linkedin_content', name: 'LinkedIn Content', desc: 'Founder-Posts, Firmen-Updates, Community Management.', tools: ['social'] },
+  { id: 'linkedin_ads', name: 'LinkedIn Ads', desc: 'Sponsored Content, Lead Gen Forms, Account-Based Targeting.', tools: ['ads_manager','analytics'] },
+  { id: 'email', name: 'E-Mail Marketing', desc: 'Newsletter, Automatisierungen, Segmentierung, Nurturing.', tools: ['email','analytics'] }
+];
+
+var LEVELS = [
+  { id: 'beginner', label: 'Anf\u00E4nger', factor: 0.7, cls: 'l-beginner', years: '0 \u2013 1 Jahr' },
+  { id: 'intermediate', label: 'Fortgeschritten', factor: 1.0, cls: 'l-intermediate', years: '2 \u2013 3 Jahre' },
+  { id: 'experienced', label: 'Erfahren', factor: 1.3, cls: 'l-experienced', years: '4 \u2013 6 Jahre' },
+  { id: 'expert', label: 'Profi', factor: 1.6, cls: 'l-expert', years: '7+ Jahre' }
+];
+
+var TOOLS = [
+  { id: 'pm', name: 'Projektmanagement (ClickUp, Asana)', price: 25 },
+  { id: 'crm', name: 'CRM (HubSpot, Pipedrive)', price: 50 },
+  { id: 'seo', name: 'SEO-Tool (Ahrefs, Semrush)', price: 100 },
+  { id: 'design', name: 'Design (Canva Pro, Adobe CC)', price: 60 },
+  { id: 'email', name: 'E-Mail-Marketing (Brevo, Mailchimp)', price: 30 },
+  { id: 'video', name: 'Video-Calls (Zoom, Teams)', price: 14 },
+  { id: 'social', name: 'Social Media (Metricool, Hootsuite)', price: 30 },
+  { id: 'ads_manager', name: 'Ads-Manager (Google, Meta)', price: 0 },
+  { id: 'analytics', name: 'Analytics (GA4, Looker Studio)', price: 0 }
+];
+
+var HARDWARE = [
+  { id: 'laptop', name: 'Laptop / PC', price: 1500, selected: true },
+  { id: 'monitor', name: 'Monitor', price: 400, selected: true },
+  { id: 'phone', name: 'Diensthandy', price: 800, selected: false },
+  { id: 'headset', name: 'Headset / Webcam', price: 150, selected: true },
+  { id: 'desk', name: 'Schreibtisch / Stuhl', price: 800, selected: false },
+  { id: 'misc', name: 'Sonstiges (Maus, Tastatur, etc.)', price: 200, selected: true }
+];
+
+var REACH_MULTIPLIER = { local: 0.85, regional: 1.0, national: 1.2, international: 1.5 };
+var BASE_SALARY = 44000;
+
+// State
+var state = { channels: {} }; // channel_id -> level_id
+
+// ============================================================
+// HELPERS
+// ============================================================
+function fmtEur(n) { if (!isFinite(n)||isNaN(n)) return '\u2014'; return Math.round(n).toLocaleString('de-DE')+' \u20AC'; }
+function fmtNum(n) { if (!isFinite(n)||isNaN(n)) return '\u2014'; return Math.round(n).toLocaleString('de-DE'); }
+
+// ============================================================
+// INIT CHANNEL GRID
+// ============================================================
+function initChannels() {
+  var grid = document.getElementById('channelGrid');
+  grid.innerHTML = '';
+  CHANNELS.forEach(function(ch) {
+    var card = document.createElement('div');
+    card.className = 'channel-card';
+    card.setAttribute('data-channel', ch.id);
+    var levelsHtml = '<div class="ch-level">';
+    LEVELS.forEach(function(l) {
+      levelsHtml += '<button class="level-btn" data-level="'+l.id+'" onclick="event.stopPropagation();setLevel(\''+ch.id+'\',\''+l.id+'\',this)">'+l.label+'</button>';
+    });
+    levelsHtml += '</div>';
+    card.innerHTML = '<div class="ch-header"><div class="ch-check"></div><div class="ch-name">'+ch.name+'</div></div><div class="ch-desc">'+ch.desc+'</div>'+levelsHtml;
+    card.onclick = function() { toggleChannel(ch.id, card); };
+    grid.appendChild(card);
+  });
+}
+
+function toggleChannel(chId, card) {
+  if (card.classList.contains('selected')) {
+    card.classList.remove('selected');
+    card.querySelector('.ch-check').textContent = '';
+    delete state.channels[chId];
+    // reset level buttons
+    card.querySelectorAll('.level-btn').forEach(function(b){b.classList.remove('active');});
+  } else {
+    card.classList.add('selected');
+    card.querySelector('.ch-check').textContent = '\u2713';
+    state.channels[chId] = 'intermediate'; // default
+    // activate default
+    card.querySelectorAll('.level-btn').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-level')==='intermediate');
+    });
+  }
+  updateSummary();
+}
+
+function setLevel(chId, levelId, btn) {
+  var card = btn.closest('.channel-card');
+  if (!card.classList.contains('selected')) {
+    card.classList.add('selected');
+    card.querySelector('.ch-check').textContent = '\u2713';
+  }
+  state.channels[chId] = levelId;
+  card.querySelectorAll('.level-btn').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-level')===levelId);
+  });
+  updateSummary();
+}
+
+function updateSummary() {
+  var ids = Object.keys(state.channels);
+  var n = ids.length;
+  var reach = document.getElementById('reach').value || '';
+  var rm = REACH_MULTIPLIER[reach] || 1.0;
+
+  document.getElementById('sumChannels').textContent = n;
+
+  // Calculate complexity score
+  var totalFactor = 0;
+  ids.forEach(function(id) {
+    var lvl = LEVELS.find(function(l){return l.id===state.channels[id];});
+    totalFactor += (lvl ? lvl.factor : 1.0);
+  });
+  totalFactor *= rm;
+
+  // Persons needed
+  var persons = 1;
+  if (totalFactor > 6.5) persons = 2;
+  else if (totalFactor > 4.0) persons = 1.5;
+  else if (n >= 6) persons = 1.5;
+  if (reach === 'international' && n >= 4) persons = Math.max(persons, 2);
+
+  document.getElementById('sumPersons').textContent = persons === 1 ? '1 Person' : persons + ' Personen';
+
+  // Salary estimate — higher avg level + more channels = higher salary
+  var avgFactor = n > 0 ? totalFactor / n : 1;
+  // Channel breadth bonus: more channels = needs broader skillset = costs more
+  var breadthBonus = 1 + Math.max(0, (n - 2)) * 0.04; // +4% per channel above 2
+  var salaryEst = Math.round(BASE_SALARY * avgFactor * rm * breadthBonus / 1000) * 1000;
+  // Clamp to realistic ranges
+  salaryEst = Math.max(salaryEst, 34000);
+  salaryEst = Math.min(salaryEst, 110000);
+  var salaryLow = Math.round(salaryEst * 0.9 / 1000) * 1000;
+  var salaryHigh = Math.round(salaryEst * 1.15 / 1000) * 1000;
+  state.salaryEst = salaryEst;
+  state.salaryLow = salaryLow;
+  state.salaryHigh = salaryHigh;
+  state.persons = persons;
+
+  document.getElementById('sumSalary').textContent = n > 0 ? fmtEur(salaryLow) + ' \u2013 ' + fmtEur(salaryHigh) : '\u2014';
+
+  // Warning
+  var warning = document.getElementById('sumWarning');
+  var warningRow = document.getElementById('sumWarningRow');
+  // Count beginners
+  var beginnerCount = 0;
+  ids.forEach(function(id) { if (state.channels[id] === 'beginner') beginnerCount++; });
+
+  if (n >= 5 && persons >= 1.5) {
+    warning.textContent = '\u26A0 Eine Person kann ' + n + ' Kan\u00E4le auf diesem Niveau realistisch nicht abdecken.';
+    warningRow.classList.remove('hidden');
+  } else if (beginnerCount >= 3) {
+    warning.textContent = '\u26A0 ' + beginnerCount + ' Kan\u00E4le auf Anf\u00E4nger-Niveau: Diese werden in einer 40-Stunden-Woche eher reaktiv als proaktiv betreut.';
+    warningRow.classList.remove('hidden');
+  } else {
+    warningRow.classList.add('hidden');
+  }
+
+  // Button
+  var btn = document.getElementById('step1Btn');
+  var reachSelected = !!document.getElementById('reach').value;
+  if (n > 0 && reachSelected) {
+    btn.textContent = 'Weiter';
+    btn.className = 'btn btn-primary';
+    btn.onclick = validateStep1;
+  } else if (n > 0 && !reachSelected) {
+    btn.textContent = 'Marktreichweite w\u00E4hlen';
+    btn.className = 'btn btn-disabled';
+    btn.onclick = null;
+  } else {
+    btn.textContent = 'Mindestens 1 Kanal w\u00E4hlen';
+    btn.className = 'btn btn-disabled';
+    btn.onclick = null;
+  }
+}
+
+function validateStep1() {
+  // Button is only clickable when reach + channels are set (enforced by updateSummary)
+
+  // Pre-fill salary
+  document.getElementById('salary').value = state.salaryEst;
+  document.getElementById('salary_val').textContent = fmtEur(state.salaryEst);
+
+  var n = Object.keys(state.channels).length;
+  var p = state.persons;
+
+  // Salary reminder
+  document.getElementById('salaryReminderRange').textContent = fmtEur(state.salaryLow) + ' \u2013 ' + fmtEur(state.salaryHigh);
+
+  // Profile summary from Step 1
+  var psChannels = document.getElementById('psChannels');
+  psChannels.innerHTML = '';
+  Object.keys(state.channels).forEach(function(chId) {
+    var ch = CHANNELS.find(function(c){return c.id===chId;});
+    var lvl = LEVELS.find(function(l){return l.id===state.channels[chId];});
+    if (ch && lvl) {
+      var chip = document.createElement('span');
+      chip.className = 'ps-chip';
+      chip.textContent = ch.name + ' (' + lvl.label + ')';
+      psChannels.appendChild(chip);
+    }
+  });
+  var reach = document.getElementById('reach');
+  var reachLabel = reach.options[reach.selectedIndex].text;
+  document.getElementById('psMeta').innerHTML = '<strong>' + n + ' Kan\u00E4le</strong> \u00B7 ' + reachLabel + ' \u00B7 <strong>' + (p===1?'1 Person':(p===1.5?'1,5':p)+' Personen') + '</strong>';
+
+  // Pre-select tools based on channels
+  initTools();
+  initHardware();
+  updateRecruitInfo();
+
+  goToStep(2);
+}
+
+// ============================================================
+// TOOLS & HARDWARE
+// ============================================================
+function initTools() {
+  var neededTools = {};
+  // Always include pm and video
+  neededTools['pm'] = true;
+  neededTools['video'] = true;
+  neededTools['crm'] = true;
+  // Based on channels
+  Object.keys(state.channels).forEach(function(chId) {
+    var ch = CHANNELS.find(function(c){return c.id===chId;});
+    if (ch) ch.tools.forEach(function(t){ neededTools[t] = true; });
+  });
+
+  var grid = document.getElementById('toolGrid');
+  grid.innerHTML = '';
+  TOOLS.forEach(function(t) {
+    var item = document.createElement('div');
+    item.className = 'tool-item' + (neededTools[t.id] ? ' selected' : '');
+    item.setAttribute('data-tool', t.id);
+    item.setAttribute('data-price', t.price);
+    item.innerHTML = '<div class="tool-check">'+(neededTools[t.id]?'\u2713':'')+'</div><div class="tool-name">'+t.name+'</div><div class="tool-price">'+fmtEur(t.price)+'/Mo.</div>';
+    item.onclick = function() {
+      item.classList.toggle('selected');
+      item.querySelector('.tool-check').textContent = item.classList.contains('selected') ? '\u2713' : '';
+      updateToolCost();
+    };
+    grid.appendChild(item);
+  });
+  updateToolCost();
+}
+
+function updateToolCost() {
+  var total = 0;
+  document.querySelectorAll('#toolGrid .tool-item.selected').forEach(function(el) {
+    total += parseInt(el.getAttribute('data-price')) || 0;
+  });
+  document.getElementById('sumToolCost').textContent = fmtEur(total) + ' / Monat';
+}
+
+function initHardware() {
+  var grid = document.getElementById('hwGrid');
+  grid.innerHTML = '';
+  HARDWARE.forEach(function(h) {
+    var item = document.createElement('div');
+    item.className = 'tool-item' + (h.selected ? ' selected' : '');
+    item.setAttribute('data-hw', h.id);
+    item.setAttribute('data-price', h.price);
+    item.innerHTML = '<div class="tool-check">'+(h.selected?'\u2713':'')+'</div><div class="tool-name">'+h.name+'</div><div class="tool-price">'+fmtEur(h.price)+'</div>';
+    item.onclick = function() {
+      item.classList.toggle('selected');
+      item.querySelector('.tool-check').textContent = item.classList.contains('selected') ? '\u2713' : '';
+      updateHwCost();
+    };
+    grid.appendChild(item);
+  });
+  updateHwCost();
+}
+
+function updateHwCost() {
+  var total = 0;
+  document.querySelectorAll('#hwGrid .tool-item.selected').forEach(function(el) {
+    total += parseInt(el.getAttribute('data-price')) || 0;
+  });
+  document.getElementById('sumHwCost').textContent = fmtEur(total) + ' (einmalig)';
+}
+
+// ============================================================
+// RECRUITING
+// ============================================================
+function updateRecruitInfo() {
+  var method = document.getElementById('recruitMethod').value;
+  var salary = parseInt(document.getElementById('salary').value) || 45000;
+  var info = document.getElementById('recruitInfo');
+  if (method === 'own') {
+    info.innerHTML = '<strong>Eigene Suche:</strong> Stellenanzeigen auf StepStone, Indeed, LinkedIn kosten ca. <strong>2.000 \u2013 4.500 \u20AC</strong> Direktkosten. Dazu kommen interne Zeitkosten f\u00FCr Bewerbungsdurchsicht, Interviews und Verhandlungen. Durchschnittliche Suchdauer: <strong>212 Tage</strong> (DIHK 2025).';
+  } else if (method === 'agency') {
+    var provision = Math.round(salary * 0.225);
+    info.innerHTML = '<strong>Personalvermittler:</strong> Typische Provision <strong>20 \u2013 25 %</strong> des Jahresgehalts = ca. <strong>'+fmtEur(provision)+'</strong> bei '+fmtEur(salary)+' Gehalt. Vorteil: schnellere Vorauswahl. Nachteil: hohe Einmalkosten.';
+  } else {
+    info.innerHTML = '<strong>Headhunter (Pauschal):</strong> Typisch <strong>12.000 \u2013 16.000 \u20AC</strong> unabh\u00E4ngig vom Gehalt. Aktive Ansprache passiver Kandidaten. Sinnvoll bei schwer zu besetzenden Positionen.';
+  }
+}
+
+document.getElementById('recruitMethod').addEventListener('change', updateRecruitInfo);
+document.getElementById('salary').addEventListener('input', function() {
+  var val = parseInt(this.value);
+  document.getElementById('salary_val').textContent = fmtEur(val);
+  updateRecruitInfo();
+  // Salary warning
+  var warning = document.getElementById('salaryWarning');
+  if (state.salaryLow && val < state.salaryLow * 0.85) {
+    warning.style.display = 'block';
+  } else {
+    warning.style.display = 'none';
+  }
+});
+document.getElementById('reach').addEventListener('change', function() {
+  this.style.borderColor = '';
+  updateSummary();
+});
+
+// Sliders
+['vacation','rampUp','mgmtHours','mgmtRate'].forEach(function(id) {
+  var suffixes = { vacation: ' Tage', rampUp: ' Mon.', mgmtHours: ' Std.', mgmtRate: ' \u20AC' };
+  document.getElementById(id).addEventListener('input', function() {
+    document.getElementById(id+'_val').textContent = parseInt(this.value).toLocaleString('de-DE') + suffixes[id];
+  });
+});
+
+// ============================================================
+// STEP NAVIGATION
+// ============================================================
+function goToStep(n) {
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('step'+n).classList.add('active');
+  document.querySelectorAll('.step-tab').forEach(function(t) {
+    var tn = parseInt(t.getAttribute('data-step'));
+    t.classList.remove('active','completed');
+    if (tn===n) t.classList.add('active');
+    if (tn<n) t.classList.add('completed');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ============================================================
+// CORE CALCULATION
+// ============================================================
+function calculateAndShow() {
+  var salary = parseInt(document.getElementById('salary').value) || 0;
+  var vacation = parseInt(document.getElementById('vacation').value) || 28;
+  var rampUp = parseInt(document.getElementById('rampUp').value) || 3;
+  var mgmtHours = parseInt(document.getElementById('mgmtHours').value) || 0;
+  var mgmtRate = parseInt(document.getElementById('mgmtRate').value) || 0;
+  var recruitMethod = document.getElementById('recruitMethod').value;
+  var persons = state.persons || 1;
+  var avgTenure = 2.5; // years
+  var sickDays = 15; // DE average
+
+  // === PER PERSON ===
+  var agAnteil = 0.23;
+  var salaryWithAG = salary * (1 + agAnteil);
+
+  // Tools
+  var toolCostMonth = 0;
+  document.querySelectorAll('#toolGrid .tool-item.selected').forEach(function(el) {
+    toolCostMonth += parseInt(el.getAttribute('data-price')) || 0;
+  });
+  var toolCostYear = toolCostMonth * 12;
+
+  // Hardware (one-time, amortized over tenure)
+  var hwCost = 0;
+  document.querySelectorAll('#hwGrid .tool-item.selected').forEach(function(el) {
+    hwCost += parseInt(el.getAttribute('data-price')) || 0;
+  });
+  var hwAnnualized = hwCost / avgTenure;
+
+  // Recruiting
+  var recruitCost = 0;
+  if (recruitMethod === 'own') recruitCost = 3500;
+  else if (recruitMethod === 'agency') recruitCost = salary * 0.225;
+  else recruitCost = 14000;
+  var recruitAnnualized = recruitCost / avgTenure;
+
+  // Mgmt
+  var mgmtCostMonth = mgmtHours * mgmtRate * 4.33;
+  var mgmtCostYear = mgmtCostMonth * 12;
+
+  // Ramp-up (50% productivity loss)
+  var salaryMonth = salaryWithAG / 12;
+  var rampUpCost = salaryMonth * rampUp * 0.5;
+  var rampUpAnnualized = rampUpCost / avgTenure;
+
+  // Total per person per year
+  var totalPerPerson = salaryWithAG + toolCostYear + hwAnnualized + recruitAnnualized + mgmtCostYear + rampUpAnnualized;
+  var totalPerPersonMonth = totalPerPerson / 12;
+
+  // Total team
+  var totalTeam = totalPerPerson * persons;
+  var totalTeamMonth = totalTeam / 12;
+
+  // Hidden costs
+  var hiddenCosts = totalPerPerson - salary;
+  var hiddenPct = salary > 0 ? (hiddenCosts / salary * 100) : 0;
+
+  // Work days
+  var holidays = 10;
+  var actualDays = 261 - holidays - vacation - sickDays;
+  var prodDaysFirstYear = actualDays - Math.round(rampUp * 21 * 0.5);
+  var costPerDay = totalPerPerson / actualDays;
+
+  // (break-even removed — tool focuses on inhouse reality)
+
+  // 3-year calculation
+  var timeToHire = 7; // months average
+  var totalMonths36 = 36;
+  var recruitingMonths = timeToHire;
+  var rampUpMonths = rampUp;
+  var productiveMonths1 = 12 - recruitingMonths - rampUpMonths;
+  if (productiveMonths1 < 0) productiveMonths1 = 0;
+  var productiveMonthsY2 = 12;
+  // Year 3: potential churn at 2.5 years = month 30, then recruiting again
+  var churnMonth = Math.round(avgTenure * 12); // month 30
+  var productiveMonthsY3Pre = Math.min(churnMonth - 24, 12);
+  var recruitingMonths2 = Math.min(12 - productiveMonthsY3Pre, 12);
+  if (recruitingMonths2 < 0) recruitingMonths2 = 0;
+  var totalProductiveMonths = productiveMonths1 + productiveMonthsY2 + productiveMonthsY3Pre;
+  var totalCost3Years = totalPerPerson * 3 + recruitCost; // 2nd recruiting
+  var pctProductive = Math.round(totalProductiveMonths / totalMonths36 * 100);
+
+  // ========== RENDER ==========
+
+  // KPIs
+  document.getElementById('r_salaryOnly').textContent = fmtEur(salary);
+  document.getElementById('r_totalYear').textContent = fmtEur(totalPerPerson);
+  document.getElementById('r_personNote').textContent = persons > 1 ? 'pro Person' : 'Vollkosten';
+  document.getElementById('r_markup').textContent = '+' + Math.round(hiddenPct) + ' %';
+
+  // Multi-person
+  var multiHero = document.getElementById('multiPersonHero');
+  if (persons > 1) {
+    multiHero.classList.remove('hidden');
+    document.getElementById('r_multiPre').textContent = 'F\u00FCr dein Anforderungsprofil brauchst du realistisch ' + (persons === 1.5 ? '1,5' : persons) + ' Personen';
+    document.getElementById('r_multiTotal').textContent = fmtEur(totalTeam) + ' / Jahr';
+    document.getElementById('r_multiPost').textContent = 'Gesamtkosten f\u00FCr dein Marketing-Team (' + fmtEur(totalPerPerson) + ' \u00D7 ' + (persons === 1.5 ? '1,5' : persons) + ')';
+    document.getElementById('r_heroTitle').textContent = 'Deine Inhouse-Marketing-Realit\u00E4t (' + (persons===1.5?'1,5':persons) + ' Personen)';
+  } else {
+    multiHero.classList.add('hidden');
+    document.getElementById('r_heroTitle').textContent = 'Deine Inhouse-Marketing-Realit\u00E4t';
+  }
+
+  // Breakdown
+  var breakdown = [
+    { label: 'Bruttogehalt', m: salary/12, y: salary, sub: false },
+    { label: 'AG-Nebenkosten (23 %)', m: (salaryWithAG-salary)/12, y: salaryWithAG-salary, sub: true },
+    { label: 'Tools & Lizenzen', m: toolCostMonth, y: toolCostYear, sub: true },
+    { label: 'Hardware-Setup (anteilig, \u00D8 '+avgTenure+' J.)', m: hwAnnualized/12, y: hwAnnualized, sub: true },
+    { label: 'Recruiting ('+(['Eigene Suche','Personalvermittler','Headhunter'][['own','agency','headhunter'].indexOf(recruitMethod)])+', anteilig)', m: recruitAnnualized/12, y: recruitAnnualized, sub: true },
+    { label: 'F\u00FChrungszeit ('+mgmtHours+' Std./Woche, Vorgesetzte Person)', m: mgmtCostMonth, y: mgmtCostYear, sub: true },
+    { label: 'Einarbeitung ('+rampUp+' Mon., anteilig)', m: rampUpAnnualized/12, y: rampUpAnnualized, sub: true },
+  ];
+
+  var tbody = document.getElementById('breakdownBody');
+  tbody.innerHTML = '';
+  breakdown.forEach(function(item) {
+    var tr = document.createElement('tr');
+    if (item.sub) tr.className = 'sub';
+    tr.innerHTML = '<td>'+item.label+'</td><td class="val">'+fmtEur(item.m)+'</td><td class="val">'+fmtEur(item.y)+'</td>';
+    tbody.appendChild(tr);
+  });
+  var totalTr = document.createElement('tr');
+  totalTr.className = 'total-row';
+  totalTr.innerHTML = '<td>Vollkosten pro Person</td><td class="val text-red">'+fmtEur(totalPerPersonMonth)+'</td><td class="val text-red">'+fmtEur(totalPerPerson)+'</td>';
+  tbody.appendChild(totalTr);
+  if (persons > 1) {
+    var teamTr = document.createElement('tr');
+    teamTr.className = 'total-row';
+    teamTr.innerHTML = '<td>Vollkosten Team (\u00D7 '+(persons===1.5?'1,5':persons)+')</td><td class="val text-red">'+fmtEur(totalTeamMonth)+'</td><td class="val text-red">'+fmtEur(totalTeam)+'</td>';
+    tbody.appendChild(teamTr);
+  }
+
+  // === JOB AD ===
+  var channelIds = Object.keys(state.channels);
+  var n = channelIds.length;
+
+  // Title
+  var maxLevel = 0;
+  channelIds.forEach(function(id) {
+    var lvl = LEVELS.find(function(l){return l.id===state.channels[id];});
+    if (lvl && lvl.factor > maxLevel) maxLevel = lvl.factor;
+  });
+  var jobTitle = maxLevel >= 1.6 ? 'Senior Marketing-Manager' : maxLevel >= 1.3 ? 'Marketing-Manager' : maxLevel >= 1.0 ? 'Marketing-Manager' : 'Junior Marketing-Manager';
+  document.getElementById('r_jobTitle').textContent = jobTitle + ' (m/w/d)';
+
+  // Requirements
+  var reqsEl = document.getElementById('jobReqs');
+  reqsEl.innerHTML = '';
+  channelIds.forEach(function(id) {
+    var ch = CHANNELS.find(function(c){return c.id===id;});
+    var lvl = LEVELS.find(function(l){return l.id===state.channels[id];});
+    if (ch && lvl) {
+      var div = document.createElement('div');
+      div.className = 'job-req';
+      div.innerHTML = '\u2022 '+ch.name+' <span class="job-level '+lvl.cls+'">'+lvl.label+'</span>';
+      reqsEl.appendChild(div);
+    }
+  });
+
+  document.getElementById('r_jobSalary').textContent = fmtEur(salary) + ' brutto / Jahr';
+
+  // Experience needed
+  var maxYears = '2 \u2013 3 Jahre';
+  channelIds.forEach(function(id) {
+    var lvl = LEVELS.find(function(l){return l.id===state.channels[id];});
+    if (lvl) maxYears = lvl.years;
+  });
+  document.getElementById('r_jobExperience').textContent = 'Mindestens ' + maxYears + ' Berufserfahrung im Marketing.';
+
+  // Reality check
+  var realityEl = document.getElementById('r_jobReality');
+  if (n >= 5 && maxLevel >= 1.3) {
+    realityEl.innerHTML = '<strong>Reality-Check:</strong> Diese Person existiert \u2014 aber sie arbeitet l\u00E4ngst bei einer Agentur, einem Konzern oder als Freelancer. F\u00FCr '+fmtEur(salary)+' wird sie nicht wechseln. Und selbst wenn: die durchschnittliche Suchdauer liegt bei <strong>212 Tagen</strong>. Das sind 7 Monate ohne Marketing.';
+  } else if (n >= 4) {
+    realityEl.innerHTML = '<strong>Reality-Check:</strong> '+n+' Kan\u00E4le auf diesem Niveau erfordern einen erfahrenen Generalisten. Diese Profile sind rar \u2014 und werden intensiv umworben. Rechne mit einer Suchdauer von <strong>4 \u2013 7 Monaten</strong>.';
+  } else if (maxLevel >= 1.6) {
+    realityEl.innerHTML = '<strong>Reality-Check:</strong> Profis in diesem Bereich verdienen bei Agenturen und Konzernen oft <strong>'+fmtEur(salary*1.3)+'+</strong>. Bei '+fmtEur(salary)+' wirst du Kompromisse machen m\u00FCssen \u2014 entweder beim Niveau oder bei der Erfahrung.';
+  } else {
+    realityEl.innerHTML = '<strong>Reality-Check:</strong> Dieses Profil ist realistisch zu besetzen. Rechne trotzdem mit <strong>3 \u2013 5 Monaten</strong> Suchdauer und achte auf kulturelle Passung \u2014 die h\u00E4ufigste Ursache f\u00FCr Fehlbesetzungen.';
+  }
+
+  // === 3-YEAR TIMELINE ===
+  // Store data for toggle
+  state.timeline = {
+    recruitingMonths: recruitingMonths,
+    rampUpMonths: rampUpMonths,
+    productiveMonths1: productiveMonths1,
+    productiveMonthsY3Pre: productiveMonthsY3Pre,
+    recruitingMonths2: recruitingMonths2,
+    totalProductiveMonths: totalProductiveMonths,
+    totalCost3Years: totalCost3Years,
+    pctProductive: pctProductive,
+    totalPerPerson: totalPerPerson,
+    recruitCost: recruitCost,
+    persons: persons,
+    rampUp: rampUp
+  };
+
+  // Reset toggle
+  document.getElementById('bestCaseToggle').checked = false;
+  var track = document.getElementById('toggleTrack');
+  var knob = document.getElementById('toggleKnob');
+  track.style.background = 'var(--border)';
+  knob.style.left = '2px';
+  knob.style.background = 'var(--text-muted)';
+
+  renderTimeline(false);
+
+  // === INSIGHTS ===
+  var insights = [];
+
+  insights.push({ title: 'Kosten einer Fehlbesetzung', text: 'Wenn es nicht passt, kostet dich das im Schnitt das 1,5 \u2013 2-fache des Jahresgehalts: '+fmtEur(salary*1.7)+'. Recruiting, Einarbeitung, Produktivit\u00E4tsverlust, erneute Suche \u2014 alles von vorn.' });
+
+  if (mgmtCostYear > 8000) {
+    insights.push({ title: 'F\u00FChrungszeit ist ein versteckter Kostentreiber', text: 'Die F\u00FChrungskraft investiert '+mgmtHours+' Stunden pro Woche in Anleitung und Abstimmung. Das sind '+fmtEur(mgmtCostYear)+' pro Jahr an Opportunit\u00E4tskosten \u2014 Zeit, die f\u00FCr andere Aufgaben, Kunden oder Strategie fehlt.' });
+  }
+
+  if (persons > 1) {
+    insights.push({ title: 'Koordinationsaufwand', text: 'Mit '+(persons===1.5?'1,5':persons)+' Personen brauchst du nicht nur doppeltes Gehalt \u2014 du brauchst auch Abstimmungsprozesse, klare Zust\u00E4ndigkeiten und jemanden, der das Ganze zusammenh\u00E4lt.' });
+  }
+
+  insights.push({ title: 'Know-how-Risiko', text: 'Wenn dein Mitarbeiter geht, geht das Wissen mit. Kampagnen-Historien, Zielgruppen-Learnings, Optimierungen \u2014 alles weg. Bei der n\u00E4chsten Person f\u00E4ngst du bei null an.' });
+
+  insights.push({ title: 'K\u00FCndigungsschutz', text: 'Nach der Probezeit greift das K\u00FCndigungsschutzgesetz. Eine Trennung bei schlechter Leistung kann Monate dauern \u2014 in dieser Zeit zahlst du volles Gehalt bei wenig Output.' });
+
+  insights.push({ title: 'Fixkosten unabh\u00E4ngig vom Output', text: 'Gehalt, Tools, Arbeitsplatz \u2014 du zahlst alles auch bei Krankheit ('+sickDays+' Tage/Jahr), Urlaub ('+vacation+' Tage), Feiertagen und in schwachen Monaten. Das sind '+fmtNum(sickDays+vacation+10)+' Tage ohne Output pro Jahr.' });
+
+  insights.push({ title: 'Es kann auch alles gut laufen', text: 'Das sind Szenarien, keine Garantien. Mit der richtigen Person, guter F\u00FChrung und klaren Prozessen kann Inhouse-Marketing hervorragend funktionieren. Aber diese Punkte sollte man bei der Entscheidung bewusst mitdenken \u2014 nicht erst, wenn sie eintreten.', positive: true });
+
+  var insightGrid = document.getElementById('insightGrid');
+  insightGrid.innerHTML = '';
+  insights.forEach(function(ins) {
+    var div = document.createElement('div');
+    div.className = 'insight-card' + (ins.positive ? ' positive' : '');
+    div.innerHTML = '<div class="insight-title">'+ins.title+'</div><div class="insight-text">'+ins.text+'</div>';
+    insightGrid.appendChild(div);
+  });
+
+  // === TAX ===
+  document.getElementById('r_taxInhouse').textContent = fmtEur(totalTeam) + ' / Jahr';
+  // Non-VAT portion = salary + AG costs (no Umsatzsteuer on wages)
+  var nonVatCosts = salaryWithAG * persons;
+  document.getElementById('r_taxNoVat').textContent = fmtEur(nonVatCosts) + ' / Jahr';
+
+  // === CTA ===
+  var cta = document.getElementById('r_ctaText');
+  var costDisplay = persons > 1 ? fmtEur(totalTeam) : fmtEur(totalPerPerson);
+  cta.textContent = 'Du kennst jetzt deine wahren Inhouse-Kosten: '+costDisplay+' pro Jahr statt '+fmtEur(salary * persons)+'. Ob das die richtige Investition ist, h\u00E4ngt von deiner Situation ab. Wir machen nicht nur Kanal-Marketing \u2014 wir bauen Revenue Systeme. In 30 Minuten finden wir gemeinsam heraus, ob eines unserer Modelle bei dir seine Wirkung entfaltet.';
+
+  goToStep(3);
+}
+
+// ============================================================
+// TIMELINE RENDERING + TOGGLE
+// ============================================================
+function renderTimeline(bestCase) {
+  var tl = state.timeline;
+  var persons = tl.persons;
+  var bars = document.getElementById('timelineBars');
+  bars.innerHTML = '';
+  var maxW = 12;
+  var desc = document.getElementById('tlDescription');
+  var phases, totalProductiveMonths, totalCost3Years, pctProductive;
+
+  if (bestCase) {
+    phases = [
+      { label: 'Jahr 1', segments: [
+        { months: Math.min(tl.recruitingMonths,12), cls: 'recruiting', text: tl.recruitingMonths+' Mon. Recruiting' },
+        { months: Math.min(tl.rampUp,12-tl.recruitingMonths), cls: 'rampup', text: tl.rampUp+' Mon. Einarbeitung' },
+        { months: tl.productiveMonths1, cls: 'productive', text: tl.productiveMonths1+' Mon. produktiv' }
+      ]},
+      { label: 'Jahr 2', segments: [
+        { months: 12, cls: 'productive', text: '12 Mon. produktiv' }
+      ]},
+      { label: 'Jahr 3', segments: [
+        { months: 12, cls: 'productive', text: '12 Mon. produktiv' }
+      ]}
+    ];
+    totalProductiveMonths = tl.productiveMonths1 + 24;
+    totalCost3Years = tl.totalPerPerson * 3;
+    pctProductive = Math.round(totalProductiveMonths / 36 * 100);
+    desc.textContent = 'Best Case: Dein Mitarbeiter bleibt langfristig und ist nach der Einarbeitung dauerhaft produktiv. Recruiting und Einarbeitung fallen nur einmal an.';
+  } else {
+    phases = [
+      { label: 'Jahr 1', segments: [
+        { months: Math.min(tl.recruitingMonths,12), cls: 'recruiting', text: tl.recruitingMonths+' Mon. Recruiting' },
+        { months: Math.min(tl.rampUp,12-tl.recruitingMonths), cls: 'rampup', text: tl.rampUp+' Mon. Einarbeitung' },
+        { months: tl.productiveMonths1, cls: 'productive', text: tl.productiveMonths1+' Mon. produktiv' }
+      ]},
+      { label: 'Jahr 2', segments: [
+        { months: 12, cls: 'productive', text: '12 Mon. produktiv' }
+      ]},
+      { label: 'Jahr 3', segments: [
+        { months: tl.productiveMonthsY3Pre, cls: 'productive', text: tl.productiveMonthsY3Pre+' Mon. produktiv' },
+        { months: tl.recruitingMonths2, cls: 'churn', text: 'K\u00FCndigung (\u00D8 2,5 J.) + Neubesetzung' }
+      ]}
+    ];
+    totalProductiveMonths = tl.totalProductiveMonths;
+    totalCost3Years = tl.totalCost3Years;
+    pctProductive = tl.pctProductive;
+    desc.textContent = 'Du zahlst 36 Monate Gehalt. Aber wie viele davon bekommst du vollen Output? Basierend auf: 212 Tage durchschnittliche Suchdauer (DIHK 2025) und 2,5 Jahre durchschnittliche Verweildauer im Marketing.';
+  }
+
+  phases.forEach(function(phase) {
+    var row = document.createElement('div');
+    row.className = 'tl-row';
+    row.innerHTML = '<div class="tl-label">'+phase.label+'</div><div class="tl-bar-wrap" style="display:flex;gap:2px;"></div>';
+    var wrap = row.querySelector('.tl-bar-wrap');
+    phase.segments.forEach(function(seg) {
+      if (seg.months <= 0) return;
+      var bar = document.createElement('div');
+      bar.className = 'tl-bar '+seg.cls;
+      bar.style.width = (seg.months/maxW*100)+'%';
+      bar.textContent = seg.text;
+      wrap.appendChild(bar);
+    });
+    bars.appendChild(row);
+  });
+
+  var legend = document.createElement('div');
+  legend.style.cssText = 'display:flex;gap:16px;margin-top:12px;flex-wrap:wrap;';
+  [['#ef4444','Recruiting / Vakanz'],['#eab308','Einarbeitung (50 % Output)'],['#22c55e','Volle Produktivit\u00E4t']].forEach(function(l) {
+    legend.innerHTML += '<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);"><div style="width:12px;height:12px;border-radius:2px;background:'+l[0]+';"></div>'+l[1]+'</div>';
+  });
+  bars.appendChild(legend);
+
+  var sumEl = document.getElementById('timelineSummary');
+  sumEl.innerHTML = '';
+  [
+    { val: totalProductiveMonths + ' / 36', label: 'Produktive Monate', color: pctProductive >= 70 ? 'var(--green)' : 'var(--red)' },
+    { val: pctProductive + ' %', label: 'Produktivit\u00E4tsquote', color: pctProductive >= 70 ? 'var(--green)' : 'var(--red)' },
+    { val: fmtEur(totalCost3Years * persons), label: 'Gesamtkosten 3 Jahre', color: 'var(--red)' }
+  ].forEach(function(s) {
+    sumEl.innerHTML += '<div class="tl-stat"><div class="tl-stat-val" style="color:'+s.color+'">'+s.val+'</div><div class="tl-stat-label">'+s.label+'</div></div>';
+  });
+}
+
+function toggleBestCase() {
+  var checked = document.getElementById('bestCaseToggle').checked;
+  var track = document.getElementById('toggleTrack');
+  var knob = document.getElementById('toggleKnob');
+  if (checked) {
+    track.style.background = 'var(--green)';
+    knob.style.left = '22px';
+    knob.style.background = '#fff';
+  } else {
+    track.style.background = 'var(--border)';
+    knob.style.left = '2px';
+    knob.style.background = 'var(--text-muted)';
+  }
+  renderTimeline(checked);
+}
+
+// ============================================================
+// PDF GENERATION
+// ============================================================
+function generatePDF() {
+  var company = document.getElementById('pdfCompany').value.trim() || 'Ihr Unternehmen';
+  var salary = parseInt(document.getElementById('salary').value) || 0;
+  var persons = state.persons || 1;
+  var channelIds = Object.keys(state.channels);
+  var n = channelIds.length;
+
+  // Gather data from rendered results
+  var totalYear = document.getElementById('r_totalYear').textContent;
+  var markup = document.getElementById('r_markup').textContent;
+
+  // Build channel list
+  var channelList = '';
+  channelIds.forEach(function(id) {
+    var ch = CHANNELS.find(function(c){return c.id===id;});
+    var lvl = LEVELS.find(function(l){return l.id===state.channels[id];});
+    if (ch && lvl) channelList += '<tr><td style="padding:6px 12px;border-bottom:1px solid #eee;">'+ch.name+'</td><td style="padding:6px 12px;border-bottom:1px solid #eee;">'+lvl.label+'</td></tr>';
+  });
+
+  // Build breakdown
+  var breakdownRows = '';
+  document.querySelectorAll('#breakdownBody tr').forEach(function(tr) {
+    var cells = tr.querySelectorAll('td');
+    if (cells.length >= 3) {
+      breakdownRows += '<tr><td style="padding:6px 12px;border-bottom:1px solid #eee;">'+cells[0].textContent+'</td><td style="padding:6px 12px;border-bottom:1px solid #eee;text-align:right;font-family:monospace;">'+cells[1].textContent+'</td><td style="padding:6px 12px;border-bottom:1px solid #eee;text-align:right;font-family:monospace;">'+cells[2].textContent+'</td></tr>';
+    }
+  });
+
+  // Timeline stats
+  var tlStats = '';
+  document.querySelectorAll('.tl-stat').forEach(function(el) {
+    var val = el.querySelector('.tl-stat-val').textContent;
+    var label = el.querySelector('.tl-stat-label').textContent;
+    tlStats += '<div style="text-align:center;padding:12px;"><div style="font-size:20px;font-weight:700;font-family:monospace;">'+val+'</div><div style="font-size:11px;color:#888;text-transform:uppercase;">'+label+'</div></div>';
+  });
+
+  // Job ad
+  var jobTitle = document.getElementById('r_jobTitle').textContent;
+  var jobReqs = '';
+  document.querySelectorAll('#jobReqs .job-req').forEach(function(el) {
+    jobReqs += '<div style="padding:4px 0;">' + el.textContent + '</div>';
+  });
+  var jobReality = document.getElementById('r_jobReality').textContent;
+
+  var date = new Date().toLocaleDateString('de-DE', {day:'2-digit',month:'2-digit',year:'numeric'});
+
+  var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Inhouse-Marketing Kostenanalyse \u2014 '+company+'</title><style>'+
+    'body{font-family:Helvetica,Arial,sans-serif;color:#222;line-height:1.6;max-width:800px;margin:0 auto;padding:40px 32px;}'+
+    'h1{font-size:22px;margin-bottom:4px;}'+
+    'h2{font-size:16px;margin:28px 0 12px;padding-bottom:6px;border-bottom:2px solid #f4e75a;}'+
+    'table{width:100%;border-collapse:collapse;margin:12px 0;}'+
+    'th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#888;padding:8px 12px;border-bottom:2px solid #ddd;}'+
+    '.kpi-row{display:flex;gap:16px;margin:20px 0;}'+
+    '.kpi{flex:1;text-align:center;padding:16px;border:1px solid #ddd;border-radius:8px;}'+
+    '.kpi-val{font-size:24px;font-weight:700;font-family:monospace;}'+
+    '.kpi-label{font-size:11px;color:#888;text-transform:uppercase;margin-top:4px;}'+
+    '.accent{color:#b8960a;}.red{color:#c0392b;}'+
+    '.job-box{background:#f9f9f6;border:1px solid #ddd;border-radius:8px;padding:20px;margin:16px 0;}'+
+    '.reality{background:#fff5f5;border-left:3px solid #c0392b;padding:12px 16px;margin-top:12px;font-size:13px;color:#666;}'+
+    '.tl-row{display:flex;gap:16px;margin:8px 0;}'+
+    '.footer{margin-top:40px;padding-top:16px;border-top:1px solid #ddd;font-size:11px;color:#aaa;text-align:center;}'+
+    '@media print{body{padding:20px;}}'+
+    '</style></head><body>'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;">'+
+    '<div style="display:flex;align-items:center;gap:16px;"><img src="https://cdn.prod.website-files.com/69de227433c0933c1c992ef8/69df70be48745487529a2c40_vm%20rebranding.png" alt="Vogler Marketing" style="height:28px;width:auto;"><div><h1 style="margin:0;">Inhouse-Marketing Kostenanalyse</h1><div style="font-size:14px;color:#888;">'+company+' \u00B7 '+date+'</div></div></div>'+
+    '<div style="font-size:12px;color:#aaa;">vogler.marketing</div></div>'+
+
+    '<div class="kpi-row">'+
+    '<div class="kpi"><div class="kpi-val">'+fmtEur(salary * persons)+'</div><div class="kpi-label">Bruttogehalt (was man denkt)</div></div>'+
+    '<div class="kpi"><div class="kpi-val red">'+totalYear+'</div><div class="kpi-label">Wahre Vollkosten / Jahr</div></div>'+
+    '<div class="kpi"><div class="kpi-val accent">'+markup+'</div><div class="kpi-label">Aufschlag auf Gehalt</div></div></div>'+
+
+    '<h2>Anforderungsprofil</h2>'+
+    '<table><thead><tr><th>Kanal</th><th>Niveau</th></tr></thead><tbody>'+channelList+'</tbody></table>'+
+    '<div style="font-size:13px;color:#888;margin-top:8px;">'+n+' Kan\u00E4le \u00B7 '+(persons===1?'1 Person':(persons===1.5?'1,5':persons)+' Personen')+'</div>'+
+
+    '<h2>Kostenaufschl\u00FCsselung</h2>'+
+    '<table><thead><tr><th>Position</th><th style="text-align:right;">/ Monat</th><th style="text-align:right;">/ Jahr</th></tr></thead><tbody>'+breakdownRows+'</tbody></table>'+
+
+    '<h2>Stellenanzeige laut deiner Angaben</h2>'+
+    '<div class="job-box"><div style="font-size:16px;font-weight:600;margin-bottom:12px;">'+jobTitle+'</div>'+jobReqs+
+    '<div style="font-family:monospace;font-size:18px;font-weight:700;color:#b8960a;margin:12px 0;">Deine Angabe: '+fmtEur(salary)+' brutto / Jahr</div>'+
+    '<div class="reality"><strong>Reality-Check:</strong> '+jobReality.replace('Reality-Check: ','')+
+    '<br><br><strong>Markt\u00FCbliches Gehalt</strong> f\u00FCr dieses Profil: <strong>'+fmtEur(state.salaryLow)+' \u2013 '+fmtEur(state.salaryHigh)+'</strong> brutto / Jahr'+
+    '<br><strong>Ben\u00F6tigte Personen</strong> um '+document.getElementById('reach').options[document.getElementById('reach').selectedIndex].text.toLowerCase()+' auf solidem Niveau zu arbeiten: <strong>'+(persons===1?'1 Person':(persons===1.5?'1,5':persons)+' Personen')+'</strong>'+
+    '</div></div>'+
+
+    '<h2>3-Jahres-Realit\u00E4t</h2>'+
+    '<div class="tl-row">'+tlStats+'</div>'+
+    '<div style="font-size:12px;color:#888;margin-top:8px;">Basierend auf 212 Tage durchschnittliche Suchdauer (DIHK 2025) und 2,5 Jahre durchschnittliche Verweildauer im Marketing.</div>'+
+
+    '<div class="footer">'+
+    '<div>Erstellt mit dem Inhouse-Marketing-Kostenrechner von Vogler Marketing</div>'+
+    '<div style="margin-top:4px;">vogler.marketing \u00B7 Alle Angaben ohne Gew\u00E4hr \u00B7 '+date+'</div>'+
+    '</div></body></html>';
+
+  var printWindow = window.open('', '_blank');
+  printWindow.document.write(html);
+  printWindow.document.close();
+  setTimeout(function() { printWindow.print(); }, 500);
+}
+
+// ============================================================
+// AUTO-RESIZE IFRAME
+// ============================================================
+function notifyParentHeight() {
+  window.parent.postMessage({type:'inhouse-rechner-height',height:document.documentElement.scrollHeight},'*');
+}
+window.addEventListener('load', function() {
+  notifyParentHeight();
+  new MutationObserver(notifyParentHeight).observe(document.body,{childList:true,subtree:true,attributes:true});
+});
+
+// ============================================================
+// INIT
+// ============================================================
+initChannels();
+</script>
+</body>
+</html>
